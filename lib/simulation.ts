@@ -71,7 +71,7 @@ export const SESSION_KEY = "karhutla-demo-session"
 
 const locations: Location[] = [
   { id: "G-024", name: "Tanjung Leban", province: "Riau", lat: 1.401, lng: 101.736, temperature: 34, humidity: 38, rainfall: 0, vegetation: "Kering", riskScore: 88, riskCategory: "Sangat Tinggi", updatedAt: "08:30 WIB" },
-  { id: "G-018", name: "Sungai Pakning", province: "Riau", lat: 1.357, lng: 102.128, temperature: 32, humidity: 46, rainfall: 2, vegetation: "Kering", riskScore: 76, riskCategory: "Tinggi", updatedAt: "08:24 WIB" },
+  { id: "G-018", name: "Sungai Pakning", province: "Riau", lat: 1.357, lng: 102.128, temperature: 32, humidity: 46, rainfall: 2, vegetation: "Kering", riskScore: 76, riskCategory: "Sangat Tinggi", updatedAt: "08:24 WIB" },
   { id: "G-031", name: "Bukit Batu", province: "Riau", lat: 1.462, lng: 102.091, temperature: 31, humidity: 55, rainfall: 8, vegetation: "Sedang", riskScore: 61, riskCategory: "Tinggi", updatedAt: "08:18 WIB" },
   { id: "G-052", name: "Pulau Bengkalis", province: "Riau", lat: 1.492, lng: 102.112, temperature: 30, humidity: 67, rainfall: 18, vegetation: "Lembap", riskScore: 39, riskCategory: "Sedang", updatedAt: "08:12 WIB" },
   { id: "G-067", name: "Siak Kecil", province: "Riau", lat: 1.203, lng: 101.911, temperature: 33, humidity: 49, rainfall: 5, vegetation: "Sedang", riskScore: 66, riskCategory: "Tinggi", updatedAt: "08:06 WIB" },
@@ -137,20 +137,20 @@ export function calculateRisk(input: { temperature: number; humidity: number; ra
   let score = 10
   const heat = Math.max(0, Math.min(30, (input.temperature - 24) * 2))
   score += heat
-  if (input.temperature >= 33) factors.push(`Suhu tinggi ${input.temperature}°C (+${heat} poin)`)
-  else if (input.temperature <= 27) reductions.push(`Suhu relatif rendah ${input.temperature}°C`)
+  if (heat > 0) factors.push(`${input.temperature >= 33 ? "Suhu tinggi" : "Suhu hangat"} ${input.temperature}°C (+${heat} poin)`)
+  else reductions.push(`Suhu ${input.temperature}°C tidak menambah faktor panas`)
   const dryness = Math.max(0, Math.min(25, (65 - input.humidity) * 0.45))
   score += dryness
-  if (input.humidity < 45) factors.push(`Kelembapan rendah ${input.humidity}% (+${Math.round(dryness)} poin)`)
-  else if (input.humidity >= 65) reductions.push(`Kelembapan cukup tinggi ${input.humidity}%`)
+  if (dryness > 0) factors.push(`${input.humidity < 45 ? "Kelembapan rendah" : "Kelembapan sedang"} ${input.humidity}% (+${Math.round(dryness)} poin)`)
+  else reductions.push(`Kelembapan ${input.humidity}% tidak menambah faktor kekeringan`)
   const rain = input.rainfall <= 0 ? 20 : input.rainfall < 5 ? 14 : input.rainfall < 15 ? 8 : input.rainfall < 30 ? 3 : 0
   score += rain
-  if (input.rainfall < 5) factors.push(`Curah hujan sangat rendah ${input.rainfall} mm (+${rain} poin)`)
-  else if (input.rainfall >= 15) reductions.push(`Curah hujan ${input.rainfall} mm menurunkan kekeringan`)
+  if (rain > 0) factors.push(`${input.rainfall < 5 ? "Curah hujan sangat rendah" : "Curah hujan rendah"} ${input.rainfall} mm (+${rain} poin)`)
+  else reductions.push(`Curah hujan ${input.rainfall} mm tidak menambah faktor kekeringan`)
   const vegetation = input.vegetation === "Kering" ? 25 : input.vegetation === "Sedang" ? 12 : 0
   score += vegetation
-  if (input.vegetation === "Kering") factors.push("Vegetasi kering mudah terbakar (+25 poin)")
-  else if (input.vegetation === "Lembap") reductions.push("Vegetasi lembap mengurangi potensi penyalaan")
+  if (vegetation > 0) factors.push(`Vegetasi ${input.vegetation.toLowerCase()} menambah potensi terbakar (+${vegetation} poin)`)
+  else reductions.push("Vegetasi lembap mengurangi potensi penyalaan")
   score = Math.max(0, Math.min(100, Math.round(score)))
   if (factors.length === 0) factors.push("Tidak ada faktor cuaca ekstrem pada parameter yang dimasukkan")
   if (reductions.length === 0) reductions.push("Belum ada faktor mitigasi dominan")
