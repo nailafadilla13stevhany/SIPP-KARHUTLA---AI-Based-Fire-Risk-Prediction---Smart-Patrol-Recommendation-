@@ -4,7 +4,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'SIPP Karhutla — Pemantauan Risiko & Patroli',
-  description: 'Prototipe simulasi pemantauan risiko kebakaran hutan dan lahan serta rekomendasi patroli.',
+  description: 'Prototipe pemantauan lokasi, klasifikasi risiko kebakaran Random Forest, dan rekomendasi patroli berbasis hasil model.',
   generator: 'v0.app',
   icons: {
     icon: [
