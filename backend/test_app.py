@@ -8,9 +8,11 @@ class PredictionApiTests(unittest.TestCase):
         self.client = backend.app.test_client()
 
     def test_health_reports_model_loaded(self):
-        response = self.client.get("/api/health")
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json["model_available"])
+        for path in ("/health", "/api/health"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.json["model_available"])
 
     def test_predict_returns_model_classes_and_probabilities(self):
         response = self.client.post("/api/predict", json={"temperature": 34, "humidity": 45, "rainfall": 2, "vegetation": "Kering"})

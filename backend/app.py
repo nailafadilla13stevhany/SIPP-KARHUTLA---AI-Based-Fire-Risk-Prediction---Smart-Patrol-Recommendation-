@@ -20,7 +20,7 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 4096
 app.json.sort_keys = False
 allowed_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,https://karh.vercel.app").split(",") if origin.strip()]
-CORS(app, resources={r"/api/*": {"origins": allowed_origins}}, methods=["GET", "POST", "OPTIONS"], allow_headers=["Content-Type"])
+CORS(app, resources={r"/(api/.*|health)": {"origins": allowed_origins}}, methods=["GET", "POST", "OPTIONS"], allow_headers=["Content-Type"])
 
 try:
     model, metadata = load_model_artifacts()
@@ -59,6 +59,7 @@ def validate_payload(payload: object) -> tuple[dict[str, object] | None, str | N
     return values, None
 
 
+@app.get("/health")
 @app.get("/api/health")
 def health():
     return jsonify({"success": True, "model_available": model is not None})

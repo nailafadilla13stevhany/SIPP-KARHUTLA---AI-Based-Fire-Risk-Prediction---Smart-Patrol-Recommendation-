@@ -37,7 +37,8 @@ cd backend
 
 API lokal berjalan pada `http://localhost:5000`. Endpoint:
 
-- `GET /api/health` — status ketersediaan model.
+- `GET /health` — pemeriksaan kesehatan layanan untuk Render.
+- `GET /api/health` — alias status ketersediaan model untuk integrasi aplikasi.
 - `GET /api/model-info` — fitur, kelas, dataset, split, metrik, confusion matrix, dan parameter eksperimen.
 - `POST /api/predict` — menerima JSON `{ "temperature": 34, "humidity": 45, "rainfall": 2, "vegetation": "Kering" }`; validasi rentang suhu 0–60, kelembapan 0–100, hujan 0–500, dan vegetasi `Lembap`, `Sedang`, atau `Kering`. Respons kategori berasal dari `model.predict()`; probabilitas berasal dari `model.predict_proba()`.
 
