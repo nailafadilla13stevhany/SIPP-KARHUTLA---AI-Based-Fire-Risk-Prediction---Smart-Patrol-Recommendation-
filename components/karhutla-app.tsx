@@ -284,12 +284,15 @@ function PredictionPage({ data, onSave, onToast }: { data: AppData; onSave: (dat
         )
         const supabaseResponse = await fetch(`${supabaseUrl}/rest/v1/prediction_history`, {
           method: "POST",
-          headers: {
-            apikey: supabaseKey,
-            Authorization: `Bearer ${supabaseKey}`,
-            "Content-Type": "application/json",
-            Prefer: "return=minimal",
-          },
+         
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          "Content-Type": "application/json",
+          "Content-Profile": "public",
+          Prefer: "return=minimal",
+        },
+
           body: JSON.stringify({
             id: crypto.randomUUID(),
             created_at: stamp,
