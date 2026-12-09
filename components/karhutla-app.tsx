@@ -273,7 +273,7 @@ function PredictionPage({ data, onSave, onToast }: { data: AppData; onSave: (dat
       })
       let supabaseSaved = false
       try {
-        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\\/+$/, "")
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "")
         const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim()
         if (!supabaseUrl || !supabaseKey) {
           throw new Error("NEXT_PUBLIC_SUPABASE_URL atau NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY belum dikonfigurasi.")
