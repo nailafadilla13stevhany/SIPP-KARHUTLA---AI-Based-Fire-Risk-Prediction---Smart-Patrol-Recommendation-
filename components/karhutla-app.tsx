@@ -271,8 +271,52 @@ function PredictionPage({ data, onSave, onToast }: { data: AppData; onSave: (dat
         activities: [{ id: newId(), kind: "prediction", title: "Prediksi Random Forest berhasil", detail: `${apiResult.riskCategory} · probabilitas keluaran tertinggi ${(classProbability * 100).toFixed(1)}%`, locationName: location.name, createdAt: stamp }, ...data.activities],
         notices: [newNotice, ...data.notices],
       })
+      let supabaseSaved = false
+      try {
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\\/+$/, "")
+        const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim()
+        if (!supabaseUrl || !supabaseKey) {
+          throw new Error("NEXT_PUBLIC_SUPABASE_URL atau NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY belum dikonfigurasi.")
+        }
+
+        const probabilitiesAsPercent = Object.fromEntries(
+          Object.entries(apiResult.classProbabilities).map(([category, probability]) => [category, probability * 100]),
+        )
+        const supabaseResponse = await fetch(`${supabaseUrl}/rest/v1/prediction_history`, {
+          method: "POST",
+          headers: {
+            apikey: supabaseKey,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            id: crypto.randomUUID(),
+            created_at: stamp,
+            temperature: temp,
+            humidity: humid,
+            rainfall: rain,
+            vegetation,
+            predicted_risk: apiResult.riskCategory,
+            confidence: classProbability * 100,
+            probabilities: probabilitiesAsPercent,
+            model_version: apiResult.model,
+            location_id: locationId,
+          }),
+        })
+
+        if (!supabaseResponse.ok) {
+          const detail = await supabaseResponse.text()
+          throw new Error(`Supabase menolak penyimpanan (${supabaseResponse.status}): ${detail.slice(0, 240)}`)
+        }
+        supabaseSaved = true
+      } catch (supabaseError) {
+        console.error("Gagal menyimpan riwayat prediksi ke Supabase:", supabaseError)
+      }
+
       setResult(prediction)
-      onToast("Hasil Random Forest tersimpan ke riwayat")
+      onToast(supabaseSaved
+        ? "Prediksi berhasil dan tersimpan di Supabase"
+        : "Prediksi berhasil; Supabase belum menyimpan data. Riwayat lokal tetap tersedia.")
     } catch (requestError) {
       const message = requestError instanceof Error && requestError.name === "AbortError"
         ? "Permintaan ke backend melewati batas waktu. Periksa layanan API, lalu coba kembali."
